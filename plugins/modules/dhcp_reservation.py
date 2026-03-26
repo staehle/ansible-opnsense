@@ -16,6 +16,7 @@ try:
     from ansible_collections.oxlorg.opnsense.plugins.module_utils.defaults.main import \
         OPN_MOD_ARGS, STATE_MOD_ARG, RELOAD_MOD_ARG
     from ansible_collections.oxlorg.opnsense.plugins.module_utils.main.dhcp_reservation_v4 import ReservationV4
+    from ansible_collections.oxlorg.opnsense.plugins.module_utils.main.dhcp_reservation_v6 import ReservationV6
 
 except MODULE_EXCEPTIONS:
     module_dependency_error()
@@ -43,6 +44,10 @@ def run_module():
             type='str', required=False,
             description='Offer a hostname to the client',
         ),
+        duid=dict(
+            type='str', required=False,
+            description='DUID of the client (colon-separated hex, e.g. 01:02:f3). Used for DHCPv6.',
+        ),
         description=dict(type='str', required=False, aliases=['desc']),
         ipv=dict(type='int', required=False, default=4, choices=[4, 6], aliases=['ip_version']),
         **RELOAD_MOD_ARG,
@@ -64,9 +69,10 @@ def run_module():
     )
 
     if module.params['ipv'] == 6:
-        module.fail_json('DHCPv6 is not yet supported!')
+        module_wrapper(ReservationV6(module=module, result=result))
+    else:
+        module_wrapper(ReservationV4(module=module, result=result))
 
-    module_wrapper(ReservationV4(module=module, result=result))
     module.exit_json(**result)
 
 

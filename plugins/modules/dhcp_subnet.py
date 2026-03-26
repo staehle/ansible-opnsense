@@ -16,6 +16,7 @@ try:
     from ansible_collections.oxlorg.opnsense.plugins.module_utils.defaults.main import \
         OPN_MOD_ARGS, STATE_MOD_ARG, RELOAD_MOD_ARG
     from ansible_collections.oxlorg.opnsense.plugins.module_utils.main.dhcp_subnet_v4 import SubnetV4
+    from ansible_collections.oxlorg.opnsense.plugins.module_utils.main.dhcp_subnet_v6 import SubnetV6
 
 except MODULE_EXCEPTIONS:
     module_dependency_error()
@@ -118,9 +119,10 @@ def run_module():
     )
 
     if module.params['ipv'] == 6:
-        module.fail_json('DHCPv6 is not yet supported!')
+        module_wrapper(SubnetV6(module=module, result=result))
+    else:
+        module_wrapper(SubnetV4(module=module, result=result))
 
-    module_wrapper(SubnetV4(module=module, result=result))
     module.exit_json(**result)
 
 
